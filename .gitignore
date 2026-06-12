@@ -1,0 +1,15 @@
+node_modules/
+build/
+dist/
+.cache/
+
+.env
+.env.*
+!.env.example
+
+backend/temp/
+*.log
+*.class
+*.exe
+*.out
+*.tmp
