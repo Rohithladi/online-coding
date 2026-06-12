@@ -30,11 +30,6 @@ exports.login = async (req, res) => {
     if (!isMatch) return res.status(400).json({ message: 'Invalid credentials' });
 
     if (user.role === 'admin') {
-      if (process.env.ADMIN_OTP_ENABLED !== 'true') {
-        const token = jwt.sign({ id: user._id, role: user.role }, JWT_SECRET, { expiresIn: '1d' });
-        return res.json({ token, role: user.role });
-      }
-
       const otp = Math.floor(100000 + Math.random() * 900000).toString();
       user.otp = otp;
       user.otpExpires = Date.now() + 5 * 60 * 1000;
