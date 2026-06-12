@@ -30,6 +30,11 @@ exports.login = async (req, res) => {
     if (!isMatch) return res.status(400).json({ message: 'Invalid credentials' });
 
     if (user.role === 'admin') {
+      if (process.env.ADMIN_OTP_ENABLED !== 'true') {
+        const token = jwt.sign({ id: user._id, role: user.role }, JWT_SECRET, { expiresIn: '1d' });
+        return res.json({ token, role: user.role });
+      }
+
       const otp = Math.floor(100000 + Math.random() * 900000).toString();
       user.otp = otp;
       user.otpExpires = Date.now() + 5 * 60 * 1000;
@@ -77,6 +82,9 @@ exports.verifyOtp = async (req, res) => {
 const sendOTP = async (to, otp) => {
   const transporter = nodemailer.createTransport({
     service: 'gmail',
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 10000,
     auth: {
       user: process.env.MAIL_USER,
       pass: process.env.MAIL_PASS,

@@ -41,7 +41,7 @@ export default function Login() {
       } else {
         localStorage.setItem('token', data.token);
         autoLogout(data.token, 'token');
-        navigate('/user-dashboard');
+        navigate(data.role === 'admin' ? '/admin-dashboard' : '/user-dashboard');
       }
     } catch (err) {
       console.error(err);
