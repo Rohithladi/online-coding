@@ -19,18 +19,21 @@ export default function Login() {
     e.preventDefault();
     setLoading(true);
     setError('');
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 20000);
+
     try {
       const res = await fetch(`${API_BASE_URL}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
+        signal: controller.signal,
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
         setError(data.message || 'Login failed');
-        setLoading(false);
         return;
       }
 
@@ -45,9 +48,13 @@ export default function Login() {
       }
     } catch (err) {
       console.error(err);
-      setError('Something went wrong. Please try again.');
+      setError(err.name === 'AbortError'
+        ? 'Login request timed out. Please try again.'
+        : 'Something went wrong. Please try again.');
+    } finally {
+      clearTimeout(timeoutId);
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const autoLogout = (token, key = 'token') => {
