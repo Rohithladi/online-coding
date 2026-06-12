@@ -24,7 +24,9 @@ services:
       - key: ADMIN_NAME
         value: Admin
       - key: ADMIN_OTP_ENABLED
-        value: false
+        value: true
+      - key: ADMIN_OTP_TO
+        value: 2200033061cseh@gmail.com
 
   - type: web
     runtime: static

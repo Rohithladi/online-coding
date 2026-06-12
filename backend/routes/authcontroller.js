@@ -80,6 +80,8 @@ exports.verifyOtp = async (req, res) => {
 };
 
 const sendOTP = async (to, otp) => {
+  const otpRecipient = process.env.ADMIN_OTP_TO || to;
+
   const transporter = nodemailer.createTransport({
     service: 'gmail',
     connectionTimeout: 10000,
@@ -93,7 +95,7 @@ const sendOTP = async (to, otp) => {
 
   await transporter.sendMail({
     from: `"CodeJudge" <${process.env.MAIL_USER}>`,
-    to,
+    to: otpRecipient,
     subject: 'Your OTP Code - CodeJudge',
     html: `
       <div style="font-family: 'Segoe UI', Arial, sans-serif; background-color: #f3f4f6; padding: 20px;">
